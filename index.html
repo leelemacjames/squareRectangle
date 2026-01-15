@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rectangle Perimeter-to-Area Ratio - Square Optimization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2em;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .panel-title {
+            font-size: 1.3em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .controls {
+            margin-top: 20px;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+        }
+
+        .value-display {
+            min-width: 60px;
+            text-align: center;
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .stats-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .optimal-marker {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #28a745;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            border-left: 4px solid #2196F3;
+        }
+
+        .info-title {
+            font-weight: bold;
+            color: #1565c0;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .formula-box {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            font-size: 1.05em;
+            border: 2px solid #667eea;
+        }
+
+        .derivation {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            line-height: 1.8;
+        }
+
+        .derivation-step {
+            margin: 15px 0;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border-left: 3px solid #667eea;
+        }
+
+        .step-number {
+            font-weight: bold;
+            color: #667eea;
+            margin-right: 8px;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+            background: #667eea;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📐 Rectangle Perimeter-to-Area Ratio</h1>
+            <p class="subtitle">Proving the Square is Optimal</p>
+        </header>
+
+        <div class="content">
+            <div class="main-grid">
+                <!-- Visualization Panel -->
+                <div class="panel">
+                    <div class="panel-title">Interactive Rectangle</div>
+                    <canvas id="rectangleCanvas" width="500" height="400"></canvas>
+                    
+                    <div class="controls">
+                        <div class="control-group">
+                            <label>Length (L): <span class="value-display" id="lengthValue">10</span></label>
+                            <div class="slider-container">
+                                <input type="range" id="lengthSlider" min="2" max="20" step="0.5" value="10">
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label>Width (W): <span class="value-display" id="widthValue">10</span></label>
+                            <div class="slider-container">
+                                <input type="range" id="widthSlider" min="2" max="20" step="0.5" value="10">
+                            </div>
+                        </div>
+
+                        <button onclick="makeSquare()">Make Square (L = W)</button>
+                    </div>
+
+                    <div class="stats-box">
+                        <div class="stat-row">
+                            <span class="stat-label">Perimeter (P):</span>
+                            <span class="stat-value" id="perimeterValue">40.0</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Area (A):</span>
+                            <span class="stat-value" id="areaValue">100.0</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Ratio (P/A):</span>
+                            <span class="stat-value" id="ratioValue">0.400</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Shape:</span>
+                            <span class="stat-value" id="shapeType">Square ✓</span>
+                        </div>
+                    </div>
+
+                    <div id="optimalMessage" class="optimal-marker" style="display: none;">
+                        🎯 OPTIMAL! This is a square - minimum P/A ratio achieved!
+                    </div>
+                </div>
+
+                <!-- Graph Panel -->
+                <div class="panel">
+                    <div class="panel-title">Ratio Graph (Fixed Perimeter P = 40)</div>
+                    <canvas id="graphCanvas" width="500" height="400"></canvas>
+                    
+                    <div class="info-box" style="margin-top: 20px;">
+                        <div class="info-title">Key Observation</div>
+                        <p>When perimeter is fixed at P = 40:</p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>The P/A ratio is <strong>minimized</strong> when L = W = 10 (square)</li>
+                            <li>The ratio increases as the rectangle becomes more elongated</li>
+                            <li>A square encloses maximum area for a given perimeter</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mathematical Explanation -->
+            <div class="panel">
+                <div class="panel-title">Mathematical Proof</div>
+                
+                <div class="info-box">
+                    <div class="info-title">Problem Statement</div>
+                    <p>For a rectangle with length L and width W, show that the perimeter-to-area ratio P/A is minimized when L = W (i.e., when it's a square).</p>
+                </div>
+
+                <div class="derivation">
+                    <div class="derivation-step">
+                        <span class="step-number">Given:</span>
+                        <div class="formula-box">
+                            Perimeter: P = 2(L + W)<br>
+                            Area: A = L × W
+                        </div>
+                    </div>
+
+                    <div class="derivation-step">
+                        <span class="step-number">Step 1:</span>
+                        Define the ratio we want to minimize:
+                        <div class="formula-box">
+                            R = P/A = 2(L + W)/(L × W)
+                        </div>
+                    </div>
+
+                    <div class="derivation-step">
+                        <span class="step-number">Step 2:</span>
+                        Simplify by dividing numerator and denominator:
+                        <div class="formula-box">
+                            R = 2(L + W)/(LW) = 2(1/W + 1/L)
+                        </div>
+                    </div>
+
+                    <div class="derivation-step">
+                        <span class="step-number">Step 3:</span>
+                        <strong>Method A - Fixed Perimeter Constraint:</strong><br>
+                        If P is constant, then L + W = P/2 = constant = k<br>
+                        So W = k - L, and Area becomes:
+                        <div class="formula-box">
+                            A = L × W = L(k - L) = kL - L²
+                        </div>
+                        To maximize A (minimize P/A), take derivative:
+                        <div class="formula-box">
+                            dA/dL = k - 2L = 0<br>
+                            Therefore: L = k/2
+                        </div>
+                        Since W = k - L, we get <span class="highlight">W = k/2 = L</span><br>
+                        <strong>Result: Square maximizes area for fixed perimeter!</strong>
+                    </div>
+
+                    <div class="derivation-step">
+                        <span class="step-number">Step 4:</span>
+                        <strong>Method B - AM-GM Inequality:</strong><br>
+                        For positive numbers, the arithmetic mean ≥ geometric mean:
+                        <div class="formula-box">
+                            (1/L + 1/W)/2 ≥ √(1/L × 1/W) = 1/√(LW)
+                        </div>
+                        Multiplying by 4:
+                        <div class="formula-box">
+                            2(1/L + 1/W) ≥ 4/√(LW)
+                        </div>
+                        Equality holds when 1/L = 1/W, i.e., <span class="highlight">L = W</span>
+                    </div>
+
+                    <div class="derivation-step">
+                        <span class="step-number">Step 5:</span>
+                        <strong>Method C - Calculus (Fixed Area):</strong><br>
+                        Fix area A = LW = constant = c, so W = c/L<br>
+                        Perimeter becomes:
+                        <div class="formula-box">
+                            P = 2(L + W) = 2(L + c/L)
+                        </div>
+                        To minimize P, take derivative:
+                        <div class="formula-box">
+                            dP/dL = 2(1 - c/L²) = 0<br>
+                            Therefore: L² = c = LW<br>
+                            Thus: L = W
+                        </div>
+                        <strong>Result: Square minimizes perimeter for fixed area!</strong>
+                    </div>
+
+                    <div class="derivation-step">
+                        <span class="step-number">Conclusion:</span>
+                        All three methods prove that the P/A ratio is minimized when <span class="highlight">L = W</span>, i.e., when the rectangle is a <strong>square</strong>.
+                        <div class="formula-box">
+                            Minimum ratio = 4/s (where s = side length)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-title">Physical Interpretation</div>
+                    <p><strong>Why does this matter?</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>Efficiency:</strong> Squares enclose maximum area with minimum perimeter</li>
+                        <li><strong>Nature:</strong> Soap bubbles form circles/spheres for the same reason</li>
+                        <li><strong>Engineering:</strong> Square foundations use less material for same floor area</li>
+                        <li><strong>Biology:</strong> Cells tend toward spherical shapes to minimize surface area</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const rectCanvas = document.getElementById('rectangleCanvas');
+        const rectCtx = rectCanvas.getContext('2d');
+        const graphCanvas = document.getElementById('graphCanvas');
+        const graphCtx = graphCanvas.getContext('2d');
+
+        let length = 10;
+        let width = 10;
+
+        const lengthSlider = document.getElementById('lengthSlider');
+        const widthSlider = document.getElementById('widthSlider');
+
+        lengthSlider.addEventListener('input', (e) => {
+            length = parseFloat(e.target.value);
+            update();
+        });
+
+        widthSlider.addEventListener('input', (e) => {
+            width = parseFloat(e.target.value);
+            update();
+        });
+
+        function makeSquare() {
+            const avg = (length + width) / 2;
+            length = avg;
+            width = avg;
+            lengthSlider.value = avg;
+            widthSlider.value = avg;
+            update();
+        }
+
+        function drawRectangle() {
+            const canvas = rectCanvas;
+            const ctx = rectCtx;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Calculate scale to fit rectangle in canvas
+            const padding = 80;
+            const maxWidth = canvas.width - 2 * padding;
+            const maxHeight = canvas.height - 2 * padding;
+            const scale = Math.min(maxWidth / length, maxHeight / width);
+
+            const rectWidth = length * scale;
+            const rectHeight = width * scale;
+            const x = (canvas.width - rectWidth) / 2;
+            const y = (canvas.height - rectHeight) / 2;
+
+            // Draw rectangle
+            ctx.fillStyle = length === width ? '#d4edda' : '#e3f2fd';
+            ctx.fillRect(x, y, rectWidth, rectHeight);
+            
+            ctx.strokeStyle = length === width ? '#28a745' : '#667eea';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x, y, rectWidth, rectHeight);
+
+            // Draw dimensions
+            ctx.fillStyle = '#2c3e50';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+
+            // Length label (top)
+            ctx.fillText(`L = ${length.toFixed(1)}`, canvas.width / 2, y - 15);
+            
+            // Width label (right)
+            ctx.save();
+            ctx.translate(x + rectWidth + 30, canvas.height / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText(`W = ${width.toFixed(1)}`, 0, 0);
+            ctx.restore();
+
+            // Draw perimeter arrows
+            ctx.strokeStyle = '#e74c3c';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            
+            // Top edge arrow
+            drawArrow(ctx, x + 10, y - 5, x + rectWidth - 10, y - 5);
+            // Right edge arrow
+            drawArrow(ctx, x + rectWidth + 5, y + 10, x + rectWidth + 5, y + rectHeight - 10);
+            // Bottom edge arrow
+            drawArrow(ctx, x + rectWidth - 10, y + rectHeight + 5, x + 10, y + rectHeight + 5);
+            // Left edge arrow
+            drawArrow(ctx, x - 5, y + rectHeight - 10, x - 5, y + 10);
+            
+            ctx.setLineDash([]);
+
+            // Perimeter label
+            ctx.fillStyle = '#e74c3c';
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('Perimeter', canvas.width / 2, canvas.height - 15);
+        }
+
+        function drawArrow(ctx, fromX, fromY, toX, toY) {
+            const headLength = 8;
+            const angle = Math.atan2(toY - fromY, toX - fromX);
+
+            ctx.beginPath();
+            ctx.moveTo(fromX, fromY);
+            ctx.lineTo(toX, toY);
+            ctx.stroke();
+
+            // Arrow head at "to" point
+            ctx.beginPath();
+            ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - headLength * Math.cos(angle - Math.PI / 6), 
+                      toY - headLength * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(toX - headLength * Math.cos(angle + Math.PI / 6), 
+                      toY - headLength * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fillStyle = '#e74c3c';
+            ctx.fill();
+        }
+
+        function drawGraph() {
+            const canvas = graphCanvas;
+            const ctx = graphCtx;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Graph parameters
+            const padding = 60;
+            const graphWidth = canvas.width - 2 * padding;
+            const graphHeight = canvas.height - 2 * padding;
+            const originX = padding;
+            const originY = canvas.height - padding;
+
+            // Fixed perimeter P = 40
+            const P = 40;
+
+            // Draw axes
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(originX, originY);
+            ctx.lineTo(originX + graphWidth, originY);
+            ctx.moveTo(originX, originY);
+            ctx.lineTo(originX, originY - graphHeight);
+            ctx.stroke();
+
+            // Axis labels
+            ctx.fillStyle = '#333';
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Length (L)', originX + graphWidth / 2, canvas.height - 10);
+            
+            ctx.save();
+            ctx.translate(15, originY - graphHeight / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('P/A Ratio', 0, 0);
+            ctx.restore();
+
+            // Plot the ratio curve
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+
+            const maxL = 19;
+            const minL = 1;
+            let started = false;
+
+            for (let L = minL; L <= maxL; L += 0.1) {
+                const W = P / 2 - L;
+                if (W <= 0) continue;
+
+                const A = L * W;
+                const ratio = P / A;
+
+                const x = originX + (L / 20) * graphWidth;
+                const y = originY - (ratio / 2) * graphHeight;
+
+                if (!started) {
+                    ctx.moveTo(x, y);
+                    started = true;
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            ctx.stroke();
+
+            // Mark the current point
+            const currentW = P / 2 - length;
+            if (currentW > 0 && length > 0) {
+                const currentA = length * currentW;
+                const currentRatio = P / currentA;
+                const currentX = originX + (length / 20) * graphWidth;
+                const currentY = originY - (currentRatio / 2) * graphHeight;
+
+                ctx.fillStyle = '#e74c3c';
+                ctx.beginPath();
+                ctx.arc(currentX, currentY, 6, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            // Mark the optimal point (square at L = W = 10)
+            const optimalL = 10;
+            const optimalW = 10;
+            const optimalA = optimalL * optimalW;
+            const optimalRatio = P / optimalA;
+            const optimalX = originX + (optimalL / 20) * graphWidth;
+            const optimalY = originY - (optimalRatio / 2) * graphHeight;
+
+            ctx.fillStyle = '#28a745';
+            ctx.beginPath();
+            ctx.arc(optimalX, optimalY, 8, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Label optimal point
+            ctx.fillStyle = '#28a745';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Minimum (Square)', optimalX, optimalY - 15);
+
+            // Grid lines
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 20; i += 5) {
+                const x = originX + (i / 20) * graphWidth;
+                ctx.beginPath();
+                ctx.moveTo(x, originY);
+                ctx.lineTo(x, originY - graphHeight);
+                ctx.stroke();
+
+                ctx.fillStyle = '#666';
+                ctx.font = '11px Arial';
+                ctx.fillText(i.toString(), x, originY + 15);
+            }
+
+            for (let i = 0; i <= 2; i += 0.5) {
+                const y = originY - (i / 2) * graphHeight;
+                ctx.strokeStyle = '#e0e0e0';
+                ctx.beginPath();
+                ctx.moveTo(originX, y);
+                ctx.lineTo(originX + graphWidth, y);
+                ctx.stroke();
+
+                ctx.fillStyle = '#666';
+                ctx.font = '11px Arial';
+                ctx.textAlign = 'right';
+                ctx.fillText(i.toFixed(1), originX - 10, y + 4);
+            }
+        }
+
+        function updateStats() {
+            const perimeter = 2 * (length + width);
+            const area = length * width;
+            const ratio = perimeter / area;
+
+            document.getElementById('lengthValue').textContent = length.toFixed(1);
+            document.getElementById('widthValue').textContent = width.toFixed(1);
+            document.getElementById('perimeterValue').textContent = perimeter.toFixed(1);
+            document.getElementById('areaValue').textContent = area.toFixed(1);
+            document.getElementById('ratioValue').textContent = ratio.toFixed(3);
+
+            const isSquare = Math.abs(length - width) < 0.1;
+            document.getElementById('shapeType').textContent = isSquare ? 'Square ✓' : 'Rectangle';
+            document.getElementById('shapeType').style.color = isSquare ? '#28a745' : '#667eea';
+
+            const optimalMsg = document.getElementById('optimalMessage');
+            optimalMsg.style.display = isSquare ? 'block' : 'none';
+        }
+
+        function update() {
+            drawRectangle();
+            drawGraph();
+            updateStats();
+        }
+
+        // Initial draw
+        update();
+    </script>
+</body>
+</html>
+
